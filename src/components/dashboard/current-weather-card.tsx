@@ -1,7 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Thermometer, Droplets, Wind, ArrowUp, ArrowDown } from 'lucide-react';
+import { Thermometer, Droplets, Wind, ArrowUp, ArrowDown, TrendingUp, TrendingDown } from 'lucide-react';
 import type { CurrentWeather, ForecastDay } from "@/lib/weather";
 import Image from 'next/image';
+import { cn } from "@/lib/utils";
 
 interface CurrentWeatherCardProps {
     current: CurrentWeather;
@@ -12,6 +13,17 @@ export function CurrentWeatherCard({ current, todayForecast }: CurrentWeatherCar
   const hourlyPressures = todayForecast.hour.map(h => h.pressure_in);
   const highPressure = Math.max(...hourlyPressures);
   const lowPressure = Math.min(...hourlyPressures);
+
+  let maxPressureChange = 0;
+  for (let i = 1; i < todayForecast.hour.length; i++) {
+    const change = todayForecast.hour[i].pressure_in - todayForecast.hour[i-1].pressure_in;
+    if (Math.abs(change) > Math.abs(maxPressureChange)) {
+      maxPressureChange = change;
+    }
+  }
+
+  const pressureTrendIcon = maxPressureChange > 0.01 ? <TrendingUp className="w-4 h-4 mr-1 text-blue-500" /> : maxPressureChange < -0.01 ? <TrendingDown className="w-4 h-4 mr-1 text-red-500" /> : null;
+  const pressureTrendText = maxPressureChange > 0.01 ? `Rising` : maxPressureChange < -0.01 ? `Falling` : `Stable`;
 
   return (
     <Card>
@@ -37,9 +49,17 @@ export function CurrentWeatherCard({ current, todayForecast }: CurrentWeatherCar
             <p className="flex items-center justify-end"><Wind className="w-4 h-4 mr-2 text-muted-foreground" /> Pressure: {current.pressure_in} inHg</p>
           </div>
         </div>
-        <div className="flex justify-end text-sm mt-2 gap-4">
-            <p className="flex items-center"><ArrowUp className="w-4 h-4 mr-1 text-muted-foreground" /> H: {highPressure.toFixed(2)} inHg</p>
-            <p className="flex items-center"><ArrowDown className="w-4 h-4 mr-1 text-muted-foreground" /> L: {lowPressure.toFixed(2)} inHg</p>
+        <div className="flex justify-between items-center text-sm mt-4 gap-4 border-t pt-4">
+            <div className="flex items-center gap-4">
+                <p className="flex items-center"><ArrowUp className="w-4 h-4 mr-1 text-muted-foreground" /> H: {highPressure.toFixed(2)} inHg</p>
+                <p className="flex items-center"><ArrowDown className="w-4 h-4 mr-1 text-muted-foreground" /> L: {lowPressure.toFixed(2)} inHg</p>
+            </div>
+             {pressureTrendIcon && 
+                <div className={cn("flex items-center font-semibold", maxPressureChange > 0 ? 'text-blue-500' : 'text-red-500')}>
+                    {pressureTrendIcon}
+                    {pressureTrendText} ({maxPressureChange.toFixed(2)} inHg/hr)
+                </div>
+            }
         </div>
       </CardContent>
     </Card>
