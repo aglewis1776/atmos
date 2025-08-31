@@ -57,7 +57,7 @@ export function PressureChart({ data }: PressureChartProps) {
                     if (payload && payload.length > 0 && payload[0].payload.date) {
                         return format(payload[0].payload.date, "EEE, h:mm a");
                     }
-                    return "";
+                    return label;
                 }}
             />
         }
