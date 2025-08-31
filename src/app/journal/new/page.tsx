@@ -5,12 +5,10 @@ import { Button } from '@/components/ui/button';
 
 const NewJournalHeader = () => (
   <header className="p-4 flex items-center border-b sticky top-0 bg-background/95 z-10">
-    <Link href="/journal" legacyBehavior>
-        <a aria-label="Back to journal">
-            <Button variant="ghost" size="icon">
-                <ChevronLeft />
-            </Button>
-        </a>
+    <Link href="/journal" aria-label="Back to journal">
+        <Button variant="ghost" size="icon">
+            <ChevronLeft />
+        </Button>
     </Link>
     <h1 className="text-xl font-bold ml-4">New Journal Entry</h1>
   </header>

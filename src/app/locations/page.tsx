@@ -7,12 +7,10 @@ import { Separator } from '@/components/ui/separator';
 
 const LocationsHeader = () => (
     <header className="p-4 flex items-center border-b sticky top-0 bg-background/95 z-10">
-      <Link href="/" legacyBehavior>
-        <a aria-label="Back to dashboard">
+      <Link href="/" aria-label="Back to dashboard">
           <Button variant="ghost" size="icon">
             <ChevronLeft />
           </Button>
-        </a>
       </Link>
       <h1 className="text-xl font-bold ml-4">Manage Locations</h1>
     </header>
