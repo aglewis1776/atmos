@@ -62,7 +62,7 @@ export function AlertRefinement({ notes }: { notes: string }) {
           {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
           Generate Personalized Alert Tip
         </Button>
-        {refinedAlert &amp;&amp; (
+        {refinedAlert && (
           <Alert variant="default" className="bg-background/80">
             <Sparkles className="h-4 w-4" />
             <AlertTitle>Suggestion for your next alert:</AlertTitle>
