@@ -42,8 +42,8 @@ export function ForecastTabs({ forecast }: ForecastTabsProps) {
     }
     return acc;
   }, { 
-      highPressure: { pressure: -Infinity, time: '', date: new Date() }, 
-      lowPressure: { pressure: Infinity, time: '', date: new Date() } 
+      highPressure: { pressure: -Infinity, time: '', date: new Date(0) }, 
+      lowPressure: { pressure: Infinity, time: '', date: new Date(0) } 
   });
 
   useEffect(() => {
@@ -76,8 +76,11 @@ export function ForecastTabs({ forecast }: ForecastTabsProps) {
       }
     };
 
-    generateSummary();
-  }, [highPressure.pressure, lowPressure.pressure, hourlyPressureData]);
+    if (hourlyPressureData.length > 0) {
+      generateSummary();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highPressure.pressure, lowPressure.pressure]);
 
   return (
     <Tabs defaultValue="pressure" className="w-full">
