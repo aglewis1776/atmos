@@ -76,12 +76,8 @@ export function PressureSensitivityCard({ forecast }: PressureSensitivityCardPro
       <CardHeader>
         <CardTitle className={cn("text-lg font-semibold", textColor)}>Pressure Sensitivity Index</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="flex items-baseline justify-center">
-          <p className={cn("text-7xl font-bold", textColor)}>{score}</p>
-          <p className={cn("text-2xl font-semibold ml-2", textColor)}>/ 10</p>
-        </div>
-        <p className={cn("text-xl font-medium mt-2", textColor)}>{level}</p>
+      <CardContent className="pb-4">
+        <p className={cn("text-5xl font-bold mt-2", textColor)}>{level}</p>
         <CardDescription className={cn("mt-4 text-base", textColor)}>
           {advice}
         </CardDescription>
