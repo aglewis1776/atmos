@@ -4,13 +4,9 @@ const BASE_URL = 'https://api.weatherapi.com/v1';
 
 async function fetchWeather(endpoint: string, params: Record<string, string>) {
     const apiKey = process.env.WEATHER_API_KEY;
-    if (!apiKey) {
-        // This will be caught by getWeatherData and it will fall back to mock data.
-        // This is useful for development without an API key.
-        throw new Error("Missing WEATHER_API_KEY environment variable.");
-    }
+    // The API key check is now in getWeatherData, so this function assumes it exists.
     const url = new URL(`${BASE_URL}/${endpoint}.json`);
-    url.searchParams.append('key', apiKey);
+    url.searchParams.append('key', apiKey!);
     for (const key in params) {
         url.searchParams.append(key, params[key]);
     }
@@ -21,8 +17,8 @@ async function fetchWeather(endpoint: string, params: Record<string, string>) {
 
     if (!res.ok) {
         const errorData = await res.json();
-        console.error(errorData);
-        throw new Error(`Failed to fetch weather data from ${url}: ${errorData.error.message}`);
+        console.error("Weather API Error:", errorData);
+        throw new Error(`Failed to fetch weather data: ${errorData.error.message}`);
     }
     return res.json();
 }
@@ -39,12 +35,17 @@ export interface LocationSearchResult {
 
 export async function searchLocations(query: string): Promise<LocationSearchResult[]> {
     if (!query) return [];
+    // If no API key, we can't search. Return empty array.
+    if (!process.env.WEATHER_API_KEY) {
+        console.warn("Could not fetch locations, WEATHER_API_KEY is not configured.");
+        return [];
+    }
     try {
         const data = await fetchWeather('search', { q: query });
         return data as LocationSearchResult[];
     } catch (error) {
-        console.warn("Could not fetch locations, returning empty array. Is your WEATHER_API_KEY configured?", error);
-        return [];
+        console.error("Location search failed:", error);
+        return []; // Return empty on error to avoid breaking the UI.
     }
 }
 
@@ -102,63 +103,14 @@ interface WeatherData {
 
 
 export async function getWeatherData(location: string = 'New York'): Promise<WeatherData> {
-    try {
-        const data = await fetchWeather('forecast', { q: location, days: '3', aqi: 'no', alerts: 'no' });
-        return data as WeatherData;
-    } catch (error) {
-        console.warn("Could not fetch real weather data. This is expected if you don't have a WEATHER_API_KEY. Serving mock data instead.", error);
-        return getMockWeatherData(location);
+    if (!process.env.WEATHER_API_KEY) {
+        // This is a critical error. The app cannot function without the API key.
+        // We throw an error here to be caught by the page component.
+        throw new Error("Missing WEATHER_API_KEY environment variable. Please add it to your .env file.");
     }
-}
-
-function getMockWeatherData(location: string): WeatherData {
-    const today = new Date();
-    const forecastday: ForecastDay[] = Array.from({ length: 3 }).map((_, i) => {
-        const date = new Date(today);
-        date.setDate(today.getDate() + i);
-        return {
-            date: date.toISOString().split('T')[0],
-            day: {
-                maxtemp_f: 70 + Math.sin(i) * 5,
-                mintemp_f: 50 + Math.sin(i) * 5,
-                maxtemp_c: 0,
-                mintemp_c: 0,
-                condition: { text: "Partly cloudy", icon: "//cdn.weatherapi.com/weather/64x64/day/116.png", code: 1003 },
-            },
-            hour: Array.from({ length: 24 }).map((_, h) => {
-                const hourDate = new Date(date);
-                hourDate.setHours(h);
-                return {
-                    time_epoch: Math.floor(hourDate.getTime() / 1000),
-                    time: hourDate.toISOString(),
-                    temp_f: 60 + Math.sin(i * 24 + h) * 10,
-                    temp_c: 0,
-                    humidity: 50 + Math.sin(i * 24 + h) * 10,
-                    pressure_in: 30 + Math.cos(i * 24 + h) * 0.2,
-                    will_it_rain: 0,
-                }
-            })
-        }
-    });
-
-    return {
-        location: {
-            name: location === 'New York' ? 'New York' : location.split(',')[0],
-            region: location === 'New York' ? 'New York' : '',
-            country: 'United States',
-        },
-        current: {
-            temp_f: 68,
-            feelslike_f: 68,
-            temp_c: 0,
-            feelslike_c: 0,
-            humidity: 55,
-            precip_in: 0,
-            condition: { text: "Sunny", icon: "//cdn.weatherapi.com/weather/64x64/day/113.png", code: 1000 },
-            pressure_in: 30.01,
-        },
-        forecast: {
-            forecastday
-        }
-    };
+    
+    // The try/catch is removed here. Errors from fetchWeather will now propagate
+    // up to the page component that calls this function.
+    const data = await fetchWeather('forecast', { q: location, days: '3', aqi: 'no', alerts: 'no' });
+    return data as WeatherData;
 }

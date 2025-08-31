@@ -1,7 +1,7 @@
 
 
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
+import { Plus, AlertTriangle } from 'lucide-react';
 import { AppLayout } from '@/components/app-layout';
 import { LocationHeader } from '@/components/location-header';
 import { PressureSensitivityCard } from '@/components/dashboard/pressure-sensitivity-card';
@@ -17,7 +17,32 @@ import { format } from 'date-fns';
 
 export default async function DashboardPage({ searchParams }: { searchParams: { location?: string } }) {
   const location = searchParams.location || 'New York';
-  const weatherData = await getWeatherData(location);
+  let weatherData;
+  let error: string | null = null;
+  try {
+    weatherData = await getWeatherData(location);
+  } catch (e: any) {
+    error = e.message;
+  }
+
+  if (error || !weatherData) {
+    return (
+        <AppLayout header={<LocationHeader location={{name: "Error", region: "Could not load data"}} />}>
+            <div className="container mx-auto px-4 py-4 space-y-6">
+                <Card className="bg-destructive/10 border-destructive/20 text-destructive-foreground">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><AlertTriangle /> Data Loading Error</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="font-semibold">We couldn't fetch the latest weather information.</p>
+                        <p className="text-sm mt-2">{error}</p>
+                        <p className="text-xs mt-4">This can happen if the API key is missing or invalid. Please ensure your `WEATHER_API_KEY` is set correctly in your environment variables.</p>
+                    </CardContent>
+                </Card>
+            </div>
+        </AppLayout>
+    );
+  }
 
   const hourlyData = weatherData.forecast.forecastday.flatMap(day => day.hour).slice(0, 48);
   
