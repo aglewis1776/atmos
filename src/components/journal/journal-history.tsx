@@ -8,6 +8,16 @@ const mockHistory = [
 ];
 
 export function JournalHistory() {
+  if (!mockHistory || mockHistory.length === 0) {
+    return (
+      <Card>
+        <CardContent className="pt-6">
+          <p className="text-center text-muted-foreground">You haven't logged any journal entries yet.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {mockHistory.map(entry => (
@@ -16,7 +26,7 @@ export function JournalHistory() {
             <div className="flex justify-between items-start">
               <div>
                 <CardTitle>{entry.date}</CardTitle>
-                <CardDescription className="flex items-center gap-2 mt-1">{entry.icon} {entry.weather} &amp;bull; {entry.pressure}</CardDescription>
+                <CardDescription className="flex items-center gap-2 mt-1">{entry.icon} {entry.weather} &bull; {entry.pressure}</CardDescription>
               </div>
             </div>
           </CardHeader>
@@ -33,7 +43,7 @@ export function JournalHistory() {
                 </li>
               ))}
             </ul>
-            {entry.notes &amp;&amp; (
+            {entry.notes && (
                 <div className="mt-4 pt-4 border-t">
                     <p className="font-semibold mb-1">Notes:</p>
                     <p className="text-sm text-muted-foreground italic">"{entry.notes}"</p>
