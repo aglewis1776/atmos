@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { ChevronLeft, MapPin, Search, Trash2, Loader2, List } from 'lucide-react';
+import { ChevronLeft, MapPin, Search, Trash2, Loader2, List, Star, PlusCircle } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { searchLocations, type LocationSearchOutput } from '@/ai/flows/location-search';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+
+type SavedLocation = LocationSearchOutput[0];
 
 const LocationsHeader = () => (
     <header className="p-4 flex items-center border-b sticky top-0 bg-background/95 z-10">
@@ -21,18 +23,32 @@ const LocationsHeader = () => (
     </header>
 );
 
-const savedLocations = [
-    { id: 1, name: 'New York, NY', current: true },
-    { id: 2, name: 'San Francisco, CA', current: false },
-    { id: 3, name: 'Denver, CO', current: false },
-]
-
 export default function LocationsPage() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<LocationSearchOutput>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [savedLocations, setSavedLocations] = useState<SavedLocation[]>([]);
   const { toast } = useToast();
   const router = useRouter();
+
+  useEffect(() => {
+    try {
+      const storedLocations = localStorage.getItem('savedLocations');
+      if (storedLocations) {
+        setSavedLocations(JSON.parse(storedLocations));
+      }
+    } catch (error) {
+      console.error("Could not load saved locations from localStorage", error);
+    }
+  }, []);
+
+  const persistSavedLocations = (locations: SavedLocation[]) => {
+    try {
+      localStorage.setItem('savedLocations', JSON.stringify(locations));
+    } catch (error) {
+      console.error("Could not save locations to localStorage", error);
+    }
+  };
 
   const debounce = <F extends (...args: any[]) => any>(func: F, delay: number) => {
     let timeoutId: ReturnType<typeof setTimeout>;
@@ -73,10 +89,28 @@ export default function LocationsPage() {
     debouncedSearch(query);
   }, [query, debouncedSearch]);
   
-  const handleLocationSelect = (location: LocationSearchOutput[0]) => {
-      // For now, just navigate to the dashboard for that location
-      // In a real app, we would save this to user preferences
+  const handleViewLocation = (location: SavedLocation) => {
       router.push(`/?location=${location.lat},${location.lon}`);
+  };
+
+  const handleAddLocation = (location: SavedLocation) => {
+    if (savedLocations.some(l => l.id === location.id)) {
+        toast({ title: "Location already saved" });
+        return;
+    }
+    const newSavedLocations = [...savedLocations, location];
+    setSavedLocations(newSavedLocations);
+    persistSavedLocations(newSavedLocations);
+    toast({ title: "Location saved!", description: `${location.name} has been added to your list.`});
+    setQuery('');
+    setResults([]);
+  };
+
+  const handleDeleteLocation = (locationId: number) => {
+    const newSavedLocations = savedLocations.filter(l => l.id !== locationId);
+    setSavedLocations(newSavedLocations);
+    persistSavedLocations(newSavedLocations);
+    toast({ title: "Location removed" });
   };
 
   return (
@@ -97,15 +131,24 @@ export default function LocationsPage() {
 
             {results.length > 0 && (
                 <Card>
+                    <CardHeader className="pb-2">
+                        <p className="text-sm font-medium">Search Results</p>
+                    </CardHeader>
                     <CardContent className="p-0">
                         <ul className="divide-y">
                             {results.map(location => (
-                                <li key={location.id} onClick={() => handleLocationSelect(location)} className="flex items-center p-4 hover:bg-muted/50 cursor-pointer">
-                                    <List className="h-5 w-5 mr-3 text-muted-foreground" />
-                                    <div>
-                                      <p className="font-medium">{location.name}</p>
-                                      <p className="text-sm text-muted-foreground">{location.region}, {location.country}</p>
+                                <li key={location.id} className="flex items-center justify-between p-4 hover:bg-muted/50">
+                                    <div className="flex items-center" onClick={() => handleViewLocation(location)}>
+                                        <List className="h-5 w-5 mr-3 text-muted-foreground" />
+                                        <div>
+                                          <p className="font-medium">{location.name}</p>
+                                          <p className="text-sm text-muted-foreground">{location.region}, {location.country}</p>
+                                        </div>
                                     </div>
+                                    <Button variant="ghost" size="icon" onClick={() => handleAddLocation(location)}>
+                                        <PlusCircle className="h-5 w-5 text-primary"/>
+                                        <span className="sr-only">Add {location.name}</span>
+                                    </Button>
                                 </li>
                             ))}
                         </ul>
@@ -120,25 +163,34 @@ export default function LocationsPage() {
 
             <Separator />
             
-            <h2 className="text-lg font-semibold">Saved Locations</h2>
-            <Card>
-                <CardContent className="p-0">
-                    <ul className="divide-y">
-                        {savedLocations.map(location => (
-                            <li key={location.id} className="flex items-center justify-between p-4 hover:bg-muted/50 cursor-pointer">
-                                <div>
-                                    <p className="font-medium">{location.name}</p>
-                                    {location.current && <p className="text-sm text-primary">Current location</p>}
-                                </div>
-                                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
-                                    <Trash2 className="h-5 w-5" />
-                                    <span className="sr-only">Delete {location.name}</span>
-                                </Button>
-                            </li>
-                        ))}
-                    </ul>
-                </CardContent>
-            </Card>
+            <h2 className="text-lg font-semibold flex items-center"><Star className="w-5 h-5 mr-2 text-accent fill-accent" /> Saved Locations</h2>
+            {savedLocations.length > 0 ? (
+                <Card>
+                    <CardContent className="p-0">
+                        <ul className="divide-y">
+                            {savedLocations.map(location => (
+                                <li key={location.id} className="flex items-center justify-between p-4 hover:bg-muted/50">
+                                    <div className="flex-1 cursor-pointer" onClick={() => handleViewLocation(location)}>
+                                        <p className="font-medium">{location.name}</p>
+                                        <p className="text-sm text-muted-foreground">{location.region}, {location.country}</p>
+                                    </div>
+                                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => handleDeleteLocation(location.id)}>
+                                        <Trash2 className="h-5 w-5" />
+                                        <span className="sr-only">Delete {location.name}</span>
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                    </CardContent>
+                </Card>
+            ) : (
+                <Card className="text-center py-8">
+                    <CardContent>
+                        <p className="text-muted-foreground">You have no saved locations.</p>
+                        <p className="text-sm text-muted-foreground">Search for a location above to add it to your favorites.</p>
+                    </CardContent>
+                </Card>
+            )}
         </div>
       </main>
     </div>
