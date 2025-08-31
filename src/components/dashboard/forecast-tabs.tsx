@@ -114,7 +114,7 @@ export function ForecastTabs({ forecast }: ForecastTabsProps) {
           <CardContent className="pt-0">
             <HumidityChart data={hourlyHumidityData} />
           </CardContent>
-        </card>
+        </Card>
       </TabsContent>
       <TabsContent value="hourly">
         <Card>
