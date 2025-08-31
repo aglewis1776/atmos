@@ -30,12 +30,12 @@ const prompt = ai.definePrompt({
   output: {schema: PressureForecastSummaryOutputSchema},
   prompt: `You are a meteorological AI assistant. Analyze the following hourly pressure data for the next 24 hours and generate a concise, human-readable summary.
 
-  Identify significant pressure drops or rises, their timing, and potential causes (e.g., "due to an approaching cold front").
+  Identify significant pressure drops or rises, their timing, and potential causes (e.g., "due to an approaching cold front"). The summary should focus on the timing and cause of pressure changes, rather than exact numerical values.
 
   Hourly Pressure Data:
   {{{hourlyPressureData}}}
 
-  Generate a summary of the forecast. For example: "Pressure will be dropping at 2pm by 0.1 inHg and rising at 9pm by 0.08 inHg due to a storm system moving through."
+  Generate a summary of the forecast. For example: "A storm system will move through this afternoon, causing a noticeable drop in pressure around 2pm, followed by a gradual rise this evening."
   `,
 });
 
