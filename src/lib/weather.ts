@@ -4,7 +4,7 @@ const BASE_URL = 'https://api.weatherapi.com/v1';
 
 async function fetchWeather(endpoint: string, params: Record<string, string>) {
     const apiKey = process.env.WEATHER_API_KEY;
-    if (!apiKey || apiKey === "YOUR_API_KEY_HERE") {
+    if (!apiKey) {
         throw new Error("Missing WEATHER_API_KEY environment variable. Please add it to your .env file.");
     }
     const url = new URL(`${BASE_URL}/${endpoint}.json`);
