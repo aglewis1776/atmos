@@ -12,24 +12,36 @@ import { PressureChart } from '@/components/charts/pressure-chart';
 import { HumidityChart } from '@/components/charts/humidity-chart';
 import { HourlyForecastChart } from '@/components/charts/hourly-forecast-chart';
 import { format } from 'date-fns';
+import { DailyForecastList } from '@/components/dashboard/daily-forecast-list';
+
 
 export default async function DashboardPage({ searchParams }: { searchParams: { location?: string } }) {
   const location = searchParams.location || 'New York';
   const weatherData = await getWeatherData(location);
 
   const hourlyData = weatherData.forecast.forecastday.flatMap(day => day.hour).slice(0, 48);
-  const hourlyTempData = hourlyData.map(h => ({ time: new Date(h.time_epoch * 1000).toLocaleTimeString([], { hour: 'numeric' }), temp: h.temp_f }));
-  const hourlyHumidityData = hourlyData.map(h => ({ time: new Date(h.time_epoch * 1000).toLocaleTimeString([], { hour: 'numeric' }), humidity: h.humidity }));
+  
+  const formatTime = (date: Date) => {
+    const hour = date.getHours();
+    if (hour === 0) return format(date, "MMM d");
+    if (hour === 12) return "12 PM";
+    return format(date, "ha");
+  }
+
+  const hourlyTempData = hourlyData.map(h => {
+    const date = new Date(h.time_epoch * 1000);
+    return { time: formatTime(date), temp: h.temp_f };
+  });
+
+  const hourlyHumidityData = hourlyData.map(h => {
+    const date = new Date(h.time_epoch * 1000);
+    return { time: formatTime(date), humidity: h.humidity };
+  });
+  
   const hourlyPressureData = hourlyData.map(h => {
     const date = new Date(h.time_epoch * 1000);
-    const hour = date.getHours();
-    let timeLabel;
-    if (hour === 0) timeLabel = format(date, "MMM d");
-    else if (hour === 12) timeLabel = "12 PM";
-    else timeLabel = format(date, "ha");
-
     return { 
-      time: timeLabel, 
+      time: formatTime(date),
       date: date,
       pressure: h.pressure_in 
     };
@@ -62,6 +74,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
           <CardContent className="pt-0">
             <HumidityChart data={hourlyHumidityData} />
           </CardContent>
+        </Card>
+        
+        <Card>
+            <CardHeader><CardTitle>3-Day Forecast</CardTitle></CardHeader>
+            <CardContent>
+                <DailyForecastList forecastDays={weatherData.forecast.forecastday} />
+            </CardContent>
         </Card>
 
       </div>
