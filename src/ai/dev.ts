@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/automated-correlation-analysis.ts';
+import '@/ai/flows/personalized-alert-refinement.ts';
+import '@/ai/flows/symptom-risk-forecast.ts';

@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        body: ['PT Sans', 'sans-serif'],
+        headline: ['PT Sans', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {
@@ -65,6 +65,20 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
+        risk: {
+          low: {
+            DEFAULT: 'hsl(var(--risk-low))',
+            foreground: 'hsl(var(--risk-low-foreground))'
+          },
+          moderate: {
+            DEFAULT: 'hsl(var(--risk-moderate))',
+            foreground: 'hsl(var(--risk-moderate-foreground))'
+          },
+          high: {
+            DEFAULT: 'hsl(var(--risk-high))',
+            foreground: 'hsl(var(--risk-high-foreground))'
+          }
+        }
       },
       borderRadius: {
         lg: 'var(--radius)',
