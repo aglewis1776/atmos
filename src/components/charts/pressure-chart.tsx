@@ -1,6 +1,6 @@
 "use client"
 
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis, Tooltip, ReferenceDot } from "recharts"
+import { Line, LineChart, CartesianGrid, XAxis, YAxis, Tooltip } from "recharts"
 import { ChartContainer, ChartTooltipContent, ChartConfig } from "@/components/ui/chart"
 import { format } from "date-fns"
 
@@ -18,23 +18,13 @@ interface PressurePoint {
 }
 interface PressureChartProps {
     data: PressurePoint[];
-    highPressure: PressurePoint;
-    lowPressure: PressurePoint;
 }
 
-export function PressureChart({ data, highPressure, lowPressure }: PressureChartProps) {
-    const formatLabel = (value: Date) => {
-        if(!value) return "";
-        const hour = value.getHours();
-        if (hour === 0) return format(value, "MMM d");
-        if (hour === 12) return "12 PM";
-        return format(value, "ha");
-    };
-
+export function PressureChart({ data }: PressureChartProps) {
 
   return (
     <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
-      <AreaChart
+      <LineChart
         accessibilityLayer
         data={data}
         margin={{
@@ -44,17 +34,15 @@ export function PressureChart({ data, highPressure, lowPressure }: PressureChart
       >
         <CartesianGrid vertical={false} />
         <XAxis
-          dataKey="date"
-          tickFormatter={formatLabel}
+          dataKey="time"
           tickLine={false}
+          tickMargin={10}
           axisLine={false}
-          tickMargin={8}
           minTickGap={20}
-          
         />
         <YAxis
           tickFormatter={(value) => `${value.toFixed(2)}`}
-          domain={[29, 31]}
+          domain={['dataMin - 0.05', 'dataMax + 0.05']}
         />
         <Tooltip
           cursor={true}
@@ -74,14 +62,8 @@ export function PressureChart({ data, highPressure, lowPressure }: PressureChart
             />
         }
         />
-        <Area dataKey="pressure" type="monotone" fill="hsl(var(--primary))" fillOpacity={0} stroke="hsl(var(--primary))" stackId="a" />
-        {data.length > 0 && highPressure.date && lowPressure.date && (
-            <>
-                <ReferenceDot x={highPressure.date.getTime()} y={highPressure.pressure} r={5} fill="hsl(var(--primary))" stroke="white" isFront={true} ifOverflow="extendDomain" />
-                <ReferenceDot x={lowPressure.date.getTime()} y={lowPressure.pressure} r={5} fill="hsl(var(--accent))" stroke="white" isFront={true} ifOverflow="extendDomain" />
-            </>
-        )}
-      </AreaChart>
+        <Line dataKey="pressure" type="monotone" stroke="var(--color-pressure)" strokeWidth={2} dot={false} />
+      </LineChart>
     </ChartContainer>
   )
 }

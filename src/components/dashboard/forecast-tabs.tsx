@@ -9,6 +9,7 @@ import { HourlyForecastChart } from "@/components/charts/hourly-forecast-chart";
 import { DailyForecastList } from "./daily-forecast-list";
 import type { ForecastDay } from "@/lib/weather";
 import { symptomRiskForecast } from '@/ai/flows/symptom-risk-forecast';
+import { format } from 'date-fns';
 
 interface ForecastTabsProps {
   forecast: {
@@ -26,9 +27,16 @@ export function ForecastTabs({ forecast }: ForecastTabsProps) {
   const hourlyHumidityData = hourlyData.map(h => ({ time: new Date(h.time_epoch * 1000).toLocaleTimeString([], { hour: 'numeric' }), humidity: h.humidity }));
   
   const hourlyPressureData = hourlyData.map(h => {
+    const date = new Date(h.time_epoch * 1000);
+    const hour = date.getHours();
+    let timeLabel;
+    if (hour === 0) timeLabel = format(date, "MMM d");
+    else if (hour === 12) timeLabel = "12 PM";
+    else timeLabel = format(date, "ha");
+
     return { 
-      time: new Date(h.time_epoch * 1000).toLocaleTimeString([], { hour: 'numeric', day: 'numeric', month: 'numeric' }), 
-      date: new Date(h.time_epoch * 1000),
+      time: timeLabel, 
+      date: date,
       pressure: h.pressure_in 
     };
   });
@@ -96,7 +104,7 @@ export function ForecastTabs({ forecast }: ForecastTabsProps) {
             <CardTitle>48-Hour Pressure Forecast</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <PressureChart data={hourlyPressureData} highPressure={highPressure} lowPressure={lowPressure} />
+            <PressureChart data={hourlyPressureData} />
             <div className="pt-4">
               <h3 className="text-lg font-semibold">What This Means</h3>
               {isLoadingSummary ? (
