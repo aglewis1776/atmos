@@ -15,7 +15,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   return (
     <AppLayout header={<LocationHeader location={weatherData.location} />}>
       <div className="container mx-auto px-4 py-4 space-y-6">
-        <PressureSensitivityCard />
+        <PressureSensitivityCard forecast={weatherData.forecast} />
         <CurrentWeatherCard current={weatherData.current} todayForecast={weatherData.forecast.forecastday[0]} />
         <ForecastTabs forecast={weatherData.forecast} />
       </div>

@@ -1,10 +1,63 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import type { ForecastDay } from "@/lib/weather";
+import { format, formatDistanceToNow, isToday, isTomorrow } from 'date-fns';
 
-export function PressureSensitivityCard() {
+interface PressureSensitivityCardProps {
+  forecast: {
+    forecastday: ForecastDay[];
+  }
+}
+
+function getSignificantPressureChange(forecast: { forecastday: ForecastDay[] }) {
+    const hourlyData = forecast.forecastday.flatMap(day => day.hour).slice(0, 48);
+
+    if (hourlyData.length < 2) {
+        return { advice: "Not enough data for a forecast." };
+    }
+
+    let maxChange = 0;
+    let changePeriod = { start: hourlyData[0], end: hourlyData[0] };
+
+    // Find the largest 3-hour pressure change
+    for (let i = 0; i <= hourlyData.length - 3; i++) {
+        const startPressure = hourlyData[i].pressure_in;
+        const endPressure = hourlyData[i + 2].pressure_in;
+        const change = endPressure - startPressure;
+
+        if (Math.abs(change) > Math.abs(maxChange)) {
+            maxChange = change;
+            changePeriod = { start: hourlyData[i], end: hourlyData[i+2] };
+        }
+    }
+
+    if (Math.abs(maxChange) < 0.05) { // Threshold for a "significant" change
+        return { advice: "Pressure will be stable for the next 48 hours." };
+    }
+    
+    const changeType = maxChange > 0 ? "rise" : "drop";
+    const changeTime = new Date(changePeriod.start.time_epoch * 1000);
+    
+    let timePhrase;
+    if (isToday(changeTime)) {
+        timePhrase = `starting at ${format(changeTime, 'h a')}`;
+    } else if (isTomorrow(changeTime)) {
+        timePhrase = `tomorrow around ${format(changeTime, 'h a')}`;
+    } else {
+        timePhrase = `on ${format(changeTime, 'EEEE')}`;
+    }
+
+
+    const advice = `Expect a significant pressure ${changeType} ${timePhrase}. Last time, you noted that 'drinking extra water' helped.`;
+    
+    return { advice };
+}
+
+export function PressureSensitivityCard({ forecast }: PressureSensitivityCardProps) {
   const score = 7; // Mock data
   const level = score > 7 ? "High" : score > 3 ? "Moderate" : "Low";
-  const advice = "Rapid pressure drop expected overnight. Last time, you noted that 'drinking extra water' helped.";
+  
+  const { advice } = getSignificantPressureChange(forecast);
 
   const cardColor = cn({
     "bg-risk-low border-risk-low": level === "Low",
