@@ -8,8 +8,9 @@ import { ForecastTabs } from '@/components/dashboard/forecast-tabs';
 import { Button } from '@/components/ui/button';
 import { getWeatherData } from '@/lib/weather';
 
-export default async function DashboardPage() {
-  const weatherData = await getWeatherData();
+export default async function DashboardPage({ searchParams }: { searchParams: { location?: string } }) {
+  const location = searchParams.location || 'New York';
+  const weatherData = await getWeatherData(location);
 
   return (
     <AppLayout header={<LocationHeader location={weatherData.location} />}>

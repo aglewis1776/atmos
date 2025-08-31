@@ -2,13 +2,18 @@ import 'server-only';
 
 const BASE_URL = 'https://api.weatherapi.com/v1';
 
-async function fetchWeather(endpoint: string, location: string) {
+async function fetchWeather(endpoint: string, params: Record<string, string>) {
     const apiKey = process.env.WEATHER_API_KEY;
     if (!apiKey) {
         throw new Error("Missing WEATHER_API_KEY environment variable");
     }
-    const url = `${BASE_URL}/${endpoint}.json?key=${apiKey}&q=${location}&days=10&aqi=no&alerts=no`;
-    const res = await fetch(url, {
+    const url = new URL(`${BASE_URL}/${endpoint}.json`);
+    url.searchParams.append('key', apiKey);
+    for (const key in params) {
+        url.searchParams.append(key, params[key]);
+    }
+
+    const res = await fetch(url.toString(), {
         next: { revalidate: 3600 } // Revalidate every hour
     });
 
@@ -17,6 +22,22 @@ async function fetchWeather(endpoint: string, location: string) {
         throw new Error(`Failed to fetch weather data from ${url}`);
     }
     return res.json();
+}
+
+export interface LocationSearchResult {
+    id: number;
+    name: string;
+    region: string;
+    country: string;
+    lat: number;
+    lon: number;
+    url: string;
+}
+
+export async function searchLocations(query: string): Promise<LocationSearchResult[]> {
+    if (!query) return [];
+    const data = await fetchWeather('search', { q: query });
+    return data as LocationSearchResult[];
 }
 
 export interface CurrentWeather {
@@ -72,6 +93,6 @@ interface WeatherData {
 
 
 export async function getWeatherData(location: string = 'New York'): Promise<WeatherData> {
-    const data = await fetchWeather('forecast', location);
+    const data = await fetchWeather('forecast', { q: location, days: '10', aqi: 'no', alerts: 'no' });
     return data as WeatherData;
 }
