@@ -1,7 +1,11 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { ForecastDay } from "@/lib/weather";
 import { format, isToday, isTomorrow } from 'date-fns';
+import { generatePressureForecastSummary } from '@/ai/flows/pressure-forecast-summary';
+import { useState, useEffect } from "react";
 
 interface PressureSensitivityCardProps {
   forecast: {
@@ -54,6 +58,32 @@ function getSignificantPressureChange(forecast: { forecastday: ForecastDay[] }) 
 }
 
 export function PressureSensitivityCard({ forecast }: PressureSensitivityCardProps) {
+  const [forecastSummary, setForecastSummary] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function getSummary() {
+      setIsLoading(true);
+      try {
+        const hourlyPressureData = forecast.forecastday.flatMap(day => day.hour).slice(0, 24).map(h => ({
+          time: new Date(h.time_epoch * 1000).toISOString(),
+          pressure: h.pressure_in,
+        }));
+        
+        const result = await generatePressureForecastSummary({
+          hourlyPressureData: JSON.stringify(hourlyPressureData),
+        });
+        setForecastSummary(result.summary);
+      } catch (error) {
+        console.error("Failed to generate pressure forecast summary", error);
+        setForecastSummary("Could not load detailed forecast at this time.");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    getSummary();
+  }, [forecast]);
+
   const score = 7; // Mock data
   const level = score > 7 ? "High" : score > 3 ? "Moderate" : "Low";
   
@@ -73,13 +103,21 @@ export function PressureSensitivityCard({ forecast }: PressureSensitivityCardPro
 
   return (
     <Card>
-        <CardContent className="p-4 flex items-center gap-4">
+        <CardContent className="p-4 flex items-start gap-4">
             <div className={cn("w-24 h-24 rounded-full flex flex-col items-center justify-center flex-shrink-0", circleColor)}>
                 <span className={cn("text-xl font-bold", textColor)}>{level}</span>
             </div>
-            <div>
-                <CardTitle className="text-lg font-semibold mb-1">Pressure Sensitivity</CardTitle>
+            <div className="space-y-2">
+                <CardTitle className="text-lg font-semibold">Pressure Sensitivity</CardTitle>
                 <CardDescription className="text-base text-muted-foreground">{advice}</CardDescription>
+                <div>
+                  <h4 className="font-semibold text-sm">24-Hour AI Forecast:</h4>
+                  {isLoading ? (
+                     <p className="text-muted-foreground text-sm animate-pulse">Generating forecast...</p>
+                  ) : (
+                    <p className="text-muted-foreground text-sm">{forecastSummary}</p>
+                  )}
+                </div>
             </div>
         </CardContent>
     </Card>
