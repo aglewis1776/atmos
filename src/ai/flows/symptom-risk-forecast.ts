@@ -37,15 +37,15 @@ const prompt = ai.definePrompt({
   output: {schema: SymptomRiskForecastOutputSchema},
   prompt: `You are an AI assistant designed to generate a symptom risk forecast based on weather data and a user\u2019s symptom journal.
 
-  Analyze the following weather data and symptom journal to predict the user's symptom risk level (low, moderate, or high).
+  Analyze the following weather data and the user's symptom journal to predict the symptom risk level (low, moderate, or high).
 
   Weather Data: {{{weatherData}}}
   Symptom Journal: {{{symptomJournal}}}
   User Factors: Temperature: {{{userFactors.temperature}}}, Humidity: {{{userFactors.humidity}}}, Pressure: {{{userFactors.pressure}}}, Rate of Pressure Change: {{{userFactors.rateOfPressureChange}}}
 
-  Based on the user's sensitivities and upcoming weather patterns, generate a risk forecast and advice for the user.
-  The advice needs to be based on notes the user has previously entered in their symptom journal, such as "drinking extra water helped".
-  If the journal is empty provide generic advice instead.
+  Based on the user's sensitivities and the upcoming weather patterns, generate a risk forecast and personalized advice.
+  The advice should be based on recurring patterns and successful strategies from the user's entire symptom journal, rather than just a single entry. Look for what has helped consistently over time.
+  If the journal is empty or contains no helpful notes, provide generic, safe advice.
 
   Format your response as follows:
   Risk Forecast: [risk level]
