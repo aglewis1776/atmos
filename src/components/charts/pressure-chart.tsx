@@ -73,7 +73,7 @@ export function PressureChart({ data, highPressure, lowPressure }: PressureChart
             />
         }
         />
-        <Area dataKey="pressure" type="monotone" fill="hsl(var(--primary))" fillOpacity={0.4} stroke="hsl(var(--primary))" stackId="a" />
+        <Area dataKey="pressure" type="monotone" fill="hsl(var(--primary))" fillOpacity={0} stroke="hsl(var(--primary))" stackId="a" />
         {data.length > 0 && highPressure.date && lowPressure.date && (
             <>
                 <ReferenceDot x={highPressure.date.getTime()} y={highPressure.pressure} r={5} fill="hsl(var(--primary))" stroke="white" isFront={true} ifOverflow="extendDomain" />
