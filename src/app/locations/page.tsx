@@ -73,10 +73,10 @@ export default function LocationsPage() {
     debouncedSearch(query);
   }, [query, debouncedSearch]);
   
-  const handleLocationSelect = (locationName: string) => {
+  const handleLocationSelect = (location: LocationSearchOutput[0]) => {
       // For now, just navigate to the dashboard for that location
       // In a real app, we would save this to user preferences
-      router.push(`/?location=${encodeURIComponent(locationName)}`);
+      router.push(`/?location=${location.lat},${location.lon}`);
   };
 
   return (
@@ -100,7 +100,7 @@ export default function LocationsPage() {
                     <CardContent className="p-0">
                         <ul className="divide-y">
                             {results.map(location => (
-                                <li key={location.id} onClick={() => handleLocationSelect(`${location.name}, ${location.region}`)} className="flex items-center p-4 hover:bg-muted/50 cursor-pointer">
+                                <li key={location.id} onClick={() => handleLocationSelect(location)} className="flex items-center p-4 hover:bg-muted/50 cursor-pointer">
                                     <List className="h-5 w-5 mr-3 text-muted-foreground" />
                                     <div>
                                       <p className="font-medium">{location.name}</p>
