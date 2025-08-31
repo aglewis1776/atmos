@@ -54,7 +54,7 @@ export function PressureChart({ data, highPressure, lowPressure }: PressureChart
         />
         <YAxis
           tickFormatter={(value) => `${value.toFixed(2)}`}
-          domain={['dataMin - 0.05', 'dataMax + 0.05']}
+          domain={['dataMin - 0.02', 'dataMax + 0.02']}
         />
         <Tooltip
           cursor={true}
