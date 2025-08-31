@@ -24,6 +24,18 @@ export function CurrentWeatherCard({ current, todayForecast }: CurrentWeatherCar
 
   const pressureTrendIcon = maxPressureChange > 0.01 ? <TrendingUp className="w-4 h-4 mr-1 text-blue-500" /> : maxPressureChange < -0.01 ? <TrendingDown className="w-4 h-4 mr-1 text-red-500" /> : null;
   const pressureTrendText = maxPressureChange > 0.01 ? `Rising` : maxPressureChange < -0.01 ? `Falling` : `Stable`;
+  
+  const now = new Date();
+  const remainingHours = todayForecast.hour.filter(h => new Date(h.time_epoch * 1000) > now);
+  
+  const highTemp = remainingHours.length > 0 
+    ? Math.round(Math.max(...remainingHours.map(h => h.temp_f), current.temp_f))
+    : Math.round(todayForecast.day.maxtemp_f);
+    
+  const lowTemp = remainingHours.length > 0
+    ? Math.round(Math.min(...remainingHours.map(h => h.temp_f), current.temp_f))
+    : Math.round(todayForecast.day.mintemp_f);
+
 
   return (
     <Card>
@@ -41,8 +53,8 @@ export function CurrentWeatherCard({ current, todayForecast }: CurrentWeatherCar
           </div>
           <div className="text-right space-y-2 text-sm md:text-base">
             <div className="flex items-center justify-end gap-4">
-                <p className="flex items-center"><ArrowUp className="w-4 h-4 mr-1 text-muted-foreground" /> H: {Math.round(todayForecast.day.maxtemp_f)}°</p>
-                <p className="flex items-center"><ArrowDown className="w-4 h-4 mr-1 text-muted-foreground" /> L: {Math.round(todayForecast.day.mintemp_f)}°</p>
+                <p className="flex items-center"><ArrowUp className="w-4 h-4 mr-1 text-muted-foreground" /> H: {highTemp}°</p>
+                <p className="flex items-center"><ArrowDown className="w-4 h-4 mr-1 text-muted-foreground" /> L: {lowTemp}°</p>
             </div>
             <p className="flex items-center justify-end"><Thermometer className="w-4 h-4 mr-2 text-muted-foreground" /> Feels like {Math.round(current.feelslike_f)}°F</p>
             <p className="flex items-center justify-end"><Droplets className="w-4 h-4 mr-2 text-muted-foreground" /> Humidity: {current.humidity}%</p>
