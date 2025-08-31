@@ -1,33 +1,84 @@
 "use client"
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip } from "recharts"
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis, Tooltip, ReferenceDot } from "recharts"
 import { ChartContainer, ChartTooltipContent, ChartConfig } from "@/components/ui/chart"
+import { format } from "date-fns"
 
 const chartConfig = {
-  change: {
-    label: "Pressure Change (inHg/hr)",
+  pressure: {
+    label: "Pressure (inHg)",
     color: "hsl(var(--primary))",
   },
 } satisfies ChartConfig
 
-export function PressureChart({ data }: { data: { time: string, change: number }[] }) {
+interface PressureChartProps {
+    data: { time: string, date: Date, pressure: number }[];
+    highPressure: { time: string, pressure: number };
+    lowPressure: { time: string, pressure: number };
+}
+
+export function PressureChart({ data, highPressure, lowPressure }: PressureChartProps) {
+    const gradientId = "pressure-gradient";
+
+    const formatLabel = (value: Date) => {
+        const hour = value.getHours();
+        if (hour === 0) return format(value, "MMM d");
+        if (hour === 12) return "12 PM";
+        return format(value, "ha");
+    };
+
+
   return (
-    <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-      <BarChart accessibilityLayer data={data}>
+    <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
+      <AreaChart
+        accessibilityLayer
+        data={data}
+        margin={{
+          left: 12,
+          right: 12,
+        }}
+      >
         <CartesianGrid vertical={false} />
         <XAxis
-          dataKey="time"
+          dataKey="date"
+          tickFormatter={formatLabel}
           tickLine={false}
-          tickMargin={10}
           axisLine={false}
+          tickMargin={8}
+          
         />
         <YAxis
           tickFormatter={(value) => `${value.toFixed(2)}`}
-          domain={[-0.05, 0.05]}
+          domain={['dataMin - 0.05', 'dataMax + 0.05']}
         />
-        <Tooltip cursor={false} content={<ChartTooltipContent />} />
-        <Bar dataKey="change" fill="var(--color-change)" radius={4} />
-      </BarChart>
+        <Tooltip
+          cursor={true}
+          content={
+            <ChartTooltipContent
+                formatter={(value, name) => (
+                    <>
+                    <div className="font-medium">{name === 'pressure' ? `${(value as number).toFixed(2)} inHg` : value}</div>
+                    </>
+                )}
+                labelFormatter={(label, payload) => {
+                    if (payload && payload.length > 0) {
+                        return format(payload[0].payload.date, "EEE, h:mm a");
+                    }
+                    return label;
+                }}
+            />
+        }
+        />
+        <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="var(--color-pressure)" stopOpacity={0.8}/>
+              <stop offset="95%" stopColor="hsl(var(--accent))" stopOpacity={0.2}/>
+            </linearGradient>
+        </defs>
+        <Area dataKey="pressure" type="monotone" fill={`url(#${gradientId})`} stroke="var(--color-pressure)" stackId="a" />
+        <ReferenceDot x={highPressure.time} y={highPressure.pressure} r={5} fill="hsl(var(--primary))" stroke="white" isFront={true} />
+        <ReferenceDot x={lowPressure.time} y={lowPressure.pressure} r={5} fill="hsl(var(--accent))" stroke="white" isFront={true}/>
+      </AreaChart>
     </ChartContainer>
   )
 }
