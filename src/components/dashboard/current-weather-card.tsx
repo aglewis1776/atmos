@@ -1,13 +1,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Thermometer, Droplets, CloudRain } from 'lucide-react';
-import type { CurrentWeather } from "@/lib/weather";
+import { Thermometer, Droplets, CloudRain, ArrowUp, ArrowDown } from 'lucide-react';
+import type { CurrentWeather, ForecastDay } from "@/lib/weather";
 import Image from 'next/image';
 
 interface CurrentWeatherCardProps {
     current: CurrentWeather;
+    todayForecast: ForecastDay;
 }
 
-export function CurrentWeatherCard({ current }: CurrentWeatherCardProps) {
+export function CurrentWeatherCard({ current, todayForecast }: CurrentWeatherCardProps) {
   return (
     <Card>
       <CardHeader>
@@ -23,9 +24,12 @@ export function CurrentWeatherCard({ current }: CurrentWeatherCardProps) {
             </div>
           </div>
           <div className="text-right space-y-2 text-sm md:text-base">
+            <div className="flex items-center justify-end gap-4">
+                <p className="flex items-center"><ArrowUp className="w-4 h-4 mr-1 text-muted-foreground" /> H: {Math.round(todayForecast.day.maxtemp_f)}°</p>
+                <p className="flex items-center"><ArrowDown className="w-4 h-4 mr-1 text-muted-foreground" /> L: {Math.round(todayForecast.day.mintemp_f)}°</p>
+            </div>
             <p className="flex items-center justify-end"><Thermometer className="w-4 h-4 mr-2 text-muted-foreground" /> Feels like {Math.round(current.feelslike_f)}°F</p>
             <p className="flex items-center justify-end"><Droplets className="w-4 h-4 mr-2 text-muted-foreground" /> Humidity: {current.humidity}%</p>
-            <p className="flex items-center justify-end"><CloudRain className="w-4 h-4 mr-2 text-muted-foreground" /> Precip: {current.precip_in}"</p>
           </div>
         </div>
       </CardContent>

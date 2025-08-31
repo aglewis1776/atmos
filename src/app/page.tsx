@@ -15,7 +15,7 @@ export default async function DashboardPage() {
     <AppLayout header={<LocationHeader location={weatherData.location} />}>
       <div className="container mx-auto px-4 py-4 space-y-6">
         <PressureSensitivityCard />
-        <CurrentWeatherCard current={weatherData.current} />
+        <CurrentWeatherCard current={weatherData.current} todayForecast={weatherData.forecast.forecastday[0]} />
         <ForecastTabs forecast={weatherData.forecast} />
       </div>
       <Link href="/journal/new" className="fixed bottom-24 right-4 md:right-6 z-40">
