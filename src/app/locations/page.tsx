@@ -50,7 +50,7 @@ export default function LocationsPage() {
                             <li key={location.id} className="flex items-center justify-between p-4 hover:bg-muted/50 cursor-pointer">
                                 <div>
                                     <p className="font-medium">{location.name}</p>
-                                    {location.current &amp;&amp; <p className="text-sm text-primary">Current location</p>}
+                                    {location.current && <p className="text-sm text-primary">Current location</p>}
                                 </div>
                                 <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
                                     <Trash2 className="h-5 w-5" />

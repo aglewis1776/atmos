@@ -1,4 +1,3 @@
-
 "use client";
 import { useState, useEffect } from 'react';
 import { refineAlert } from '@/ai/flows/personalized-alert-refinement';
