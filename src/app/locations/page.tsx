@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ChevronLeft, MapPin, Search, Trash2, Loader2, List, Star, PlusCircle } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
