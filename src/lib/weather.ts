@@ -5,7 +5,9 @@ const BASE_URL = 'https://api.weatherapi.com/v1';
 async function fetchWeather(endpoint: string, params: Record<string, string>) {
     const apiKey = process.env.WEATHER_API_KEY;
     if (!apiKey) {
-        throw new Error("Missing WEATHER_API_KEY environment variable. Please add it to your .env file.");
+        // This will be caught by getWeatherData and it will fall back to mock data.
+        // This is useful for development without an API key.
+        throw new Error("Missing WEATHER_API_KEY environment variable.");
     }
     const url = new URL(`${BASE_URL}/${endpoint}.json`);
     url.searchParams.append('key', apiKey);
@@ -20,10 +22,6 @@ async function fetchWeather(endpoint: string, params: Record<string, string>) {
     if (!res.ok) {
         const errorData = await res.json();
         console.error(errorData);
-        // WeatherAPI error for plan limit on forecast days
-        if (errorData.error && errorData.error.code === 8000) {
-             throw new Error(`Failed to fetch weather data: Your API plan may not support the requested forecast duration. Please check your WeatherAPI subscription.`);
-        }
         throw new Error(`Failed to fetch weather data from ${url}: ${errorData.error.message}`);
     }
     return res.json();
@@ -105,7 +103,7 @@ interface WeatherData {
 
 export async function getWeatherData(location: string = 'New York'): Promise<WeatherData> {
     try {
-        const data = await fetchWeather('forecast', { q: location, days: '3', aqi: 'no', alerts: 'no' });
+        const data = await fetchWeather('forecast', { q: location, days: '10', aqi: 'no', alerts: 'no' });
         return data as WeatherData;
     } catch (error) {
         console.warn("Could not fetch real weather data. This is expected if you don't have a WEATHER_API_KEY. Serving mock data instead.", error);
@@ -115,7 +113,7 @@ export async function getWeatherData(location: string = 'New York'): Promise<Wea
 
 function getMockWeatherData(location: string): WeatherData {
     const today = new Date();
-    const forecastday: ForecastDay[] = Array.from({ length: 3 }).map((_, i) => {
+    const forecastday: ForecastDay[] = Array.from({ length: 10 }).map((_, i) => {
         const date = new Date(today);
         date.setDate(today.getDate() + i);
         return {

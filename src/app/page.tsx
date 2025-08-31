@@ -77,7 +77,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
         </Card>
         
         <Card>
-            <CardHeader><CardTitle>3-Day Forecast</CardTitle></CardHeader>
+            <CardHeader><CardTitle>10-Day Forecast</CardTitle></CardHeader>
             <CardContent>
                 <DailyForecastList forecastDays={weatherData.forecast.forecastday} />
             </CardContent>
