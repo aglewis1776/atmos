@@ -25,16 +25,8 @@ export function CurrentWeatherCard({ current, todayForecast }: CurrentWeatherCar
   const pressureTrendIcon = maxPressureChange > 0.01 ? <TrendingUp className="w-4 h-4 mr-1 text-blue-500" /> : maxPressureChange < -0.01 ? <TrendingDown className="w-4 h-4 mr-1 text-red-500" /> : null;
   const pressureTrendText = maxPressureChange > 0.01 ? `Rising` : maxPressureChange < -0.01 ? `Falling` : `Stable`;
   
-  const now = new Date();
-  const remainingHours = todayForecast.hour.filter(h => new Date(h.time_epoch * 1000) > now);
-  
-  const highTemp = remainingHours.length > 0 
-    ? Math.round(Math.max(...remainingHours.map(h => h.temp_f), current.temp_f))
-    : Math.round(todayForecast.day.maxtemp_f);
-    
-  const lowTemp = remainingHours.length > 0
-    ? Math.round(Math.min(...remainingHours.map(h => h.temp_f), current.temp_f))
-    : Math.round(todayForecast.day.mintemp_f);
+  const highTemp = Math.round(todayForecast.day.maxtemp_f);
+  const lowTemp = Math.round(todayForecast.day.mintemp_f);
 
 
   return (
