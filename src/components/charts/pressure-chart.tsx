@@ -11,16 +11,22 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
+interface PressurePoint {
+    time: string;
+    pressure: number;
+    date: Date;
+}
 interface PressureChartProps {
-    data: { time: string, date: Date, pressure: number }[];
-    highPressure: { time: string, pressure: number };
-    lowPressure: { time: string, pressure: number };
+    data: PressurePoint[];
+    highPressure: PressurePoint;
+    lowPressure: PressurePoint;
 }
 
 export function PressureChart({ data, highPressure, lowPressure }: PressureChartProps) {
     const gradientId = "pressure-gradient";
 
     const formatLabel = (value: Date) => {
+        if(!value) return "";
         const hour = value.getHours();
         if (hour === 0) return format(value, "MMM d");
         if (hour === 12) return "12 PM";
@@ -61,23 +67,27 @@ export function PressureChart({ data, highPressure, lowPressure }: PressureChart
                     </>
                 )}
                 labelFormatter={(label, payload) => {
-                    if (payload && payload.length > 0) {
+                    if (payload && payload.length > 0 && payload[0].payload.date) {
                         return format(payload[0].payload.date, "EEE, h:mm a");
                     }
-                    return label;
+                    return "";
                 }}
             />
         }
         />
         <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="var(--color-pressure)" stopOpacity={0.8}/>
+              <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.8}/>
               <stop offset="95%" stopColor="hsl(var(--accent))" stopOpacity={0.2}/>
             </linearGradient>
         </defs>
         <Area dataKey="pressure" type="monotone" fill={`url(#${gradientId})`} stroke="var(--color-pressure)" stackId="a" />
-        <ReferenceDot x={highPressure.time} y={highPressure.pressure} r={5} fill="hsl(var(--primary))" stroke="white" isFront={true} />
-        <ReferenceDot x={lowPressure.time} y={lowPressure.pressure} r={5} fill="hsl(var(--accent))" stroke="white" isFront={true}/>
+        {data.length > 0 && (
+            <>
+                <ReferenceDot x={highPressure.date} y={highPressure.pressure} r={5} fill="hsl(var(--primary))" stroke="white" isFront={true} />
+                <ReferenceDot x={lowPressure.date} y={lowPressure.pressure} r={5} fill="hsl(var(--accent))" stroke="white" isFront={true}/>
+            </>
+        )}
       </AreaChart>
     </ChartContainer>
   )

@@ -35,13 +35,16 @@ export function ForecastTabs({ forecast }: ForecastTabsProps) {
   
   const { highPressure, lowPressure } = hourlyPressureData.reduce((acc, curr) => {
     if (curr.pressure > acc.highPressure.pressure) {
-      acc.highPressure = curr;
+      acc.highPressure = { time: curr.time, pressure: curr.pressure, date: curr.date };
     }
     if (curr.pressure < acc.lowPressure.pressure) {
-        acc.lowPressure = curr;
+        acc.lowPressure = { time: curr.time, pressure: curr.pressure, date: curr.date };
     }
     return acc;
-  }, { highPressure: { pressure: -Infinity, time: '' }, lowPressure: { pressure: Infinity, time: '' } });
+  }, { 
+      highPressure: { pressure: -Infinity, time: '', date: new Date() }, 
+      lowPressure: { pressure: Infinity, time: '', date: new Date() } 
+  });
 
   useEffect(() => {
     const generateSummary = async () => {
@@ -74,7 +77,7 @@ export function ForecastTabs({ forecast }: ForecastTabsProps) {
     };
 
     generateSummary();
-  }, [highPressure, lowPressure, hourlyPressureData]);
+  }, [highPressure.pressure, lowPressure.pressure, hourlyPressureData]);
 
   return (
     <Tabs defaultValue="pressure" className="w-full">
@@ -86,7 +89,9 @@ export function ForecastTabs({ forecast }: ForecastTabsProps) {
       </TabsList>
       <TabsContent value="pressure">
         <Card>
-          <CardHeader><CardTitle>48-Hour Pressure Forecast</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>48-Hour Pressure Forecast</CardTitle>
+          </CardHeader>
           <CardContent className="space-y-4">
             <PressureChart data={hourlyPressureData} highPressure={highPressure} lowPressure={lowPressure} />
             <div className="pt-4">
