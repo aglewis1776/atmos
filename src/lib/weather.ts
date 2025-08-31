@@ -103,7 +103,7 @@ interface WeatherData {
 
 export async function getWeatherData(location: string = 'New York'): Promise<WeatherData> {
     try {
-        const data = await fetchWeather('forecast', { q: location, days: '10', aqi: 'no', alerts: 'no' });
+        const data = await fetchWeather('forecast', { q: location, days: '3', aqi: 'no', alerts: 'no' });
         return data as WeatherData;
     } catch (error) {
         console.warn("Could not fetch real weather data. This is expected if you don't have a WEATHER_API_KEY. Serving mock data instead.", error);
@@ -113,7 +113,7 @@ export async function getWeatherData(location: string = 'New York'): Promise<Wea
 
 function getMockWeatherData(location: string): WeatherData {
     const today = new Date();
-    const forecastday: ForecastDay[] = Array.from({ length: 10 }).map((_, i) => {
+    const forecastday: ForecastDay[] = Array.from({ length: 3 }).map((_, i) => {
         const date = new Date(today);
         date.setDate(today.getDate() + i);
         return {
