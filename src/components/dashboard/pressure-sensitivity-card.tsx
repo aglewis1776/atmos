@@ -1,6 +1,7 @@
+
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { ForecastDay } from "@/lib/weather";
 import { format, isToday, isTomorrow } from 'date-fns';
@@ -23,7 +24,6 @@ function getSignificantPressureChange(forecast: { forecastday: ForecastDay[] }) 
     let maxChange = 0;
     let changePeriod = { start: hourlyData[0], end: hourlyData[0] };
 
-    // Find the largest 3-hour pressure change in the next 12 hours
     for (let i = 0; i <= hourlyData.length - 3; i++) {
         const startPressure = hourlyData[i].pressure_in;
         const endPressure = hourlyData[i + 2].pressure_in;
@@ -35,7 +35,7 @@ function getSignificantPressureChange(forecast: { forecastday: ForecastDay[] }) 
         }
     }
 
-    if (Math.abs(maxChange) < 0.05) { // Threshold for a "significant" change
+    if (Math.abs(maxChange) < 0.05) { 
         return { advice: "Pressure will be stable for the next few hours." };
     }
     
@@ -51,7 +51,6 @@ function getSignificantPressureChange(forecast: { forecastday: ForecastDay[] }) 
         timePhrase = `on ${format(changeTime, 'EEEE')}`;
     }
 
-
     const advice = `Expect a significant pressure ${changeType} ${timePhrase}. Last time, you noted that 'drinking extra water' helped.`;
     
     return { advice };
@@ -59,6 +58,7 @@ function getSignificantPressureChange(forecast: { forecastday: ForecastDay[] }) 
 
 export function PressureSensitivityCard({ forecast }: PressureSensitivityCardProps) {
   const [forecastSummary, setForecastSummary] = useState('');
+  const [advice, setAdvice] = useState("Analyzing immediate forecast...");
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -82,13 +82,13 @@ export function PressureSensitivityCard({ forecast }: PressureSensitivityCardPro
       }
     }
     getSummary();
+    const { advice } = getSignificantPressureChange(forecast);
+    setAdvice(advice);
   }, [forecast]);
 
   const score = 7; // Mock data
   const level = score > 7 ? "High" : score > 3 ? "Moderate" : "Low";
   
-  const { advice } = getSignificantPressureChange(forecast);
-
   const circleColor = cn({
     "bg-risk-high": level === "High",
     "bg-risk-moderate": level === "Moderate",
