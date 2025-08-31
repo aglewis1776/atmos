@@ -6,7 +6,7 @@ import { ChartContainer, ChartTooltipContent, ChartConfig } from "@/components/u
 
 const chartConfig = {
   temp: {
-    label: "Temperature (°F)",
+    label: "Temperature",
     color: "hsl(var(--accent))",
   },
 } satisfies ChartConfig
@@ -23,7 +23,7 @@ export function HourlyForecastChart({ data }: { data: { time: string, temp: numb
           axisLine={false}
         />
         <YAxis
-          tickFormatter={(value) => `${value}°`}
+          tickFormatter={(value) => `${value}°F`}
         />
         <Tooltip cursor={false} content={<ChartTooltipContent />} />
         <Line dataKey="temp" type="monotone" stroke="var(--color-temp)" strokeWidth={2} dot={false} />
