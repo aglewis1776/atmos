@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function PressureSensitivityCard() {
   const score = 7; // Mock data
   const level = score > 7 ? "High" : score > 3 ? "Moderate" : "Low";
-  const advice = "Rapid pressure drop expected. Last time, you noted that 'drinking extra water' helped.";
+  const advice = "Rapid pressure drop expected overnight. Last time, you noted that 'drinking extra water' helped.";
 
   const cardColor = cn({
     "bg-risk-low border-risk-low": level === "Low",
