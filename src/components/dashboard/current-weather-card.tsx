@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Thermometer, Droplets, CloudRain, ArrowUp, ArrowDown } from 'lucide-react';
+import { Thermometer, Droplets, Wind, ArrowUp, ArrowDown } from 'lucide-react';
 import type { CurrentWeather, ForecastDay } from "@/lib/weather";
 import Image from 'next/image';
 
@@ -9,6 +9,10 @@ interface CurrentWeatherCardProps {
 }
 
 export function CurrentWeatherCard({ current, todayForecast }: CurrentWeatherCardProps) {
+  const hourlyPressures = todayForecast.hour.map(h => h.pressure_in);
+  const highPressure = Math.max(...hourlyPressures);
+  const lowPressure = Math.min(...hourlyPressures);
+
   return (
     <Card>
       <CardHeader>
@@ -30,7 +34,12 @@ export function CurrentWeatherCard({ current, todayForecast }: CurrentWeatherCar
             </div>
             <p className="flex items-center justify-end"><Thermometer className="w-4 h-4 mr-2 text-muted-foreground" /> Feels like {Math.round(current.feelslike_f)}°F</p>
             <p className="flex items-center justify-end"><Droplets className="w-4 h-4 mr-2 text-muted-foreground" /> Humidity: {current.humidity}%</p>
+            <p className="flex items-center justify-end"><Wind className="w-4 h-4 mr-2 text-muted-foreground" /> Pressure: {current.pressure_in} inHg</p>
           </div>
+        </div>
+        <div className="flex justify-end text-sm mt-2 gap-4">
+            <p className="flex items-center"><ArrowUp className="w-4 h-4 mr-1 text-muted-foreground" /> H: {highPressure.toFixed(2)} inHg</p>
+            <p className="flex items-center"><ArrowDown className="w-4 h-4 mr-1 text-muted-foreground" /> L: {lowPressure.toFixed(2)} inHg</p>
         </div>
       </CardContent>
     </Card>
