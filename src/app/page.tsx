@@ -10,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PressureChart } from '@/components/charts/pressure-chart';
 import { HumidityChart } from '@/components/charts/humidity-chart';
 import { HourlyForecastChart } from '@/components/charts/hourly-forecast-chart';
-import { DailyForecastList } from '@/components/dashboard/daily-forecast-list';
 import { format } from 'date-fns';
 
 export default async function DashboardPage({ searchParams }: { searchParams: { location?: string } }) {
@@ -61,13 +60,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
           <CardHeader><CardTitle>48-Hour Humidity Forecast</CardTitle></CardHeader>
           <CardContent className="pt-0">
             <HumidityChart data={hourlyHumidityData} />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>10-Day Forecast</CardTitle></CardHeader>
-          <CardContent className="pt-0">
-            <DailyForecastList forecastDays={weatherData.forecast.forecastday} />
           </CardContent>
         </Card>
 
