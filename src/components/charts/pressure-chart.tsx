@@ -3,17 +3,6 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip } from "recharts"
 import { ChartContainer, ChartTooltipContent, ChartConfig } from "@/components/ui/chart"
 
-const chartData = [
-  { time: "12am", change: 0.01 },
-  { time: "3am", change: 0.02 },
-  { time: "6am", change: 0.01 },
-  { time: "9am", change: 0.00 },
-  { time: "12pm", change: -0.01 },
-  { time: "3pm", change: -0.03 },
-  { time: "6pm", change: -0.04 },
-  { time: "9pm", change: -0.02 },
-]
-
 const chartConfig = {
   change: {
     label: "Pressure Change (inHg/hr)",
@@ -21,10 +10,10 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
-export function PressureChart() {
+export function PressureChart({ data }: { data: { time: string, change: number }[] }) {
   return (
     <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-      <BarChart accessibilityLayer data={chartData}>
+      <BarChart accessibilityLayer data={data}>
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="time"

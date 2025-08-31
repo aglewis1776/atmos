@@ -6,14 +6,17 @@ import { PressureSensitivityCard } from '@/components/dashboard/pressure-sensiti
 import { CurrentWeatherCard } from '@/components/dashboard/current-weather-card';
 import { ForecastTabs } from '@/components/dashboard/forecast-tabs';
 import { Button } from '@/components/ui/button';
+import { getWeatherData } from '@/lib/weather';
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const weatherData = await getWeatherData();
+
   return (
-    <AppLayout header={<LocationHeader />}>
+    <AppLayout header={<LocationHeader location={weatherData.location} />}>
       <div className="container mx-auto px-4 py-4 space-y-6">
         <PressureSensitivityCard />
-        <CurrentWeatherCard />
-        <ForecastTabs />
+        <CurrentWeatherCard current={weatherData.current} />
+        <ForecastTabs forecast={weatherData.forecast} />
       </div>
       <Link href="/journal/new" className="fixed bottom-24 right-4 md:right-6 z-40">
         <Button size="icon" className="w-16 h-16 rounded-full shadow-lg bg-accent hover:bg-accent/90 text-accent-foreground">

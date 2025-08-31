@@ -1,16 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Cloud, Droplets, Thermometer, CloudRain } from 'lucide-react';
+import { Thermometer, Droplets, CloudRain } from 'lucide-react';
+import type { CurrentWeather } from "@/lib/weather";
+import Image from 'next/image';
 
-export function CurrentWeatherCard() {
-  const weather = {
-    temp: 72,
-    feels_like: 75,
-    humidity: 60,
-    precipitation: 20,
-    description: "Partly Cloudy",
-    icon: <Cloud className="w-16 h-16 text-primary" />,
-  };
+interface CurrentWeatherCardProps {
+    current: CurrentWeather;
+}
 
+export function CurrentWeatherCard({ current }: CurrentWeatherCardProps) {
   return (
     <Card>
       <CardHeader>
@@ -19,16 +16,16 @@ export function CurrentWeatherCard() {
       <CardContent>
         <div className="flex items-center justify-between">
           <div className="flex items-center">
-            {weather.icon}
+            <Image src={`https:${current.condition.icon}`} alt={current.condition.text} width={64} height={64} />
             <div className="ml-4">
-              <p className="text-5xl font-bold">{weather.temp}°F</p>
-              <p className="text-muted-foreground">{weather.description}</p>
+              <p className="text-5xl font-bold">{Math.round(current.temp_f)}°F</p>
+              <p className="text-muted-foreground">{current.condition.text}</p>
             </div>
           </div>
           <div className="text-right space-y-2 text-sm md:text-base">
-            <p className="flex items-center justify-end"><Thermometer className="w-4 h-4 mr-2 text-muted-foreground" /> Feels like {weather.feels_like}°F</p>
-            <p className="flex items-center justify-end"><Droplets className="w-4 h-4 mr-2 text-muted-foreground" /> Humidity: {weather.humidity}%</p>
-            <p className="flex items-center justify-end"><CloudRain className="w-4 h-4 mr-2 text-muted-foreground" /> Precip: {weather.precipitation}%</p>
+            <p className="flex items-center justify-end"><Thermometer className="w-4 h-4 mr-2 text-muted-foreground" /> Feels like {Math.round(current.feelslike_f)}°F</p>
+            <p className="flex items-center justify-end"><Droplets className="w-4 h-4 mr-2 text-muted-foreground" /> Humidity: {current.humidity}%</p>
+            <p className="flex items-center justify-end"><CloudRain className="w-4 h-4 mr-2 text-muted-foreground" /> Precip: {current.precip_in}"</p>
           </div>
         </div>
       </CardContent>

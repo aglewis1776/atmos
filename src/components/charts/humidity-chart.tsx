@@ -3,17 +3,6 @@
 import { Line, LineChart, CartesianGrid, XAxis, YAxis, Tooltip } from "recharts"
 import { ChartContainer, ChartTooltipContent, ChartConfig } from "@/components/ui/chart"
 
-const chartData = [
-  { time: "12am", humidity: 55 },
-  { time: "3am", humidity: 58 },
-  { time: "6am", humidity: 62 },
-  { time: "9am", humidity: 60 },
-  { time: "12pm", humidity: 50 },
-  { time: "3pm", humidity: 45 },
-  { time: "6pm", humidity: 48 },
-  { time: "9pm", humidity: 52 },
-]
-
 const chartConfig = {
   humidity: {
     label: "Humidity (%)",
@@ -21,10 +10,10 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
-export function HumidityChart() {
+export function HumidityChart({ data }: { data: { time: string, humidity: number }[] }) {
   return (
     <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-      <LineChart accessibilityLayer data={chartData}>
+      <LineChart accessibilityLayer data={data}>
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="time"
