@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { ForecastDay } from "@/lib/weather";
-import { format, formatDistanceToNow, isToday, isTomorrow } from 'date-fns';
+import { format, isToday, isTomorrow } from 'date-fns';
 
 interface PressureSensitivityCardProps {
   forecast: {
@@ -10,16 +10,16 @@ interface PressureSensitivityCardProps {
 }
 
 function getSignificantPressureChange(forecast: { forecastday: ForecastDay[] }) {
-    const hourlyData = forecast.forecastday.flatMap(day => day.hour).slice(0, 48);
+    const hourlyData = forecast.forecastday.flatMap(day => day.hour).slice(0, 12);
 
     if (hourlyData.length < 2) {
-        return { advice: "Not enough data for a forecast." };
+        return { advice: "Not enough data for an immediate forecast." };
     }
 
     let maxChange = 0;
     let changePeriod = { start: hourlyData[0], end: hourlyData[0] };
 
-    // Find the largest 3-hour pressure change
+    // Find the largest 3-hour pressure change in the next 12 hours
     for (let i = 0; i <= hourlyData.length - 3; i++) {
         const startPressure = hourlyData[i].pressure_in;
         const endPressure = hourlyData[i + 2].pressure_in;
@@ -32,7 +32,7 @@ function getSignificantPressureChange(forecast: { forecastday: ForecastDay[] }) 
     }
 
     if (Math.abs(maxChange) < 0.05) { // Threshold for a "significant" change
-        return { advice: "Pressure will be stable for the next 48 hours." };
+        return { advice: "Pressure will be stable for the next few hours." };
     }
     
     const changeType = maxChange > 0 ? "rise" : "drop";
