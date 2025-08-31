@@ -59,29 +59,29 @@ export function PressureSensitivityCard({ forecast }: PressureSensitivityCardPro
   
   const { advice } = getSignificantPressureChange(forecast);
 
-  const cardColor = cn({
-    "bg-risk-low border-risk-low": level === "Low",
-    "bg-risk-moderate border-risk-moderate": level === "Moderate",
-    "bg-risk-high border-risk-high": level === "High",
+  const circleColor = cn({
+    "bg-risk-high": level === "High",
+    "bg-risk-moderate": level === "Moderate",
+    "bg-risk-low": level === "Low",
   });
-  
+
   const textColor = cn({
-    "text-risk-low-foreground": level === "Low",
-    "text-risk-moderate-foreground": level === "Moderate",
     "text-risk-high-foreground": level === "High",
+    "text-risk-moderate-foreground": level === "Moderate",
+    "text-risk-low-foreground": level === "Low",
   });
 
   return (
-    <Card className={cn("text-center", cardColor)}>
-      <CardHeader>
-        <CardTitle className={cn("text-lg font-semibold", textColor)}>Pressure Sensitivity Index</CardTitle>
-      </CardHeader>
-      <CardContent className="pb-4">
-        <p className={cn("text-5xl font-bold mt-2", textColor)}>{level}</p>
-        <CardDescription className={cn("mt-4 text-base", textColor)}>
-          {advice}
-        </CardDescription>
-      </CardContent>
+    <Card>
+        <CardContent className="p-4 flex items-center gap-4">
+            <div className={cn("w-24 h-24 rounded-full flex flex-col items-center justify-center flex-shrink-0", circleColor)}>
+                <span className={cn("text-xl font-bold", textColor)}>{level}</span>
+            </div>
+            <div>
+                <CardTitle className="text-lg font-semibold mb-1">Pressure Sensitivity</CardTitle>
+                <CardDescription className="text-base text-muted-foreground">{advice}</CardDescription>
+            </div>
+        </CardContent>
     </Card>
   );
 }
