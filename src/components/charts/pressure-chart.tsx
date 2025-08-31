@@ -49,6 +49,7 @@ export function PressureChart({ data, highPressure, lowPressure }: PressureChart
           tickLine={false}
           axisLine={false}
           tickMargin={8}
+          minTickGap={20}
           
         />
         <YAxis
